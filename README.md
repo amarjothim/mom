@@ -13,13 +13,16 @@ Capture and generate Minutes of Meeting from Zoom, Teams, Google Meet, and Googl
 - Either way, the raw text is sent to Claude (Anthropic API) with a structured-output tool call
   that extracts: title, attendees, summary, discussion points, decisions, and action items
   (task / owner / due date).
-- Minutes are stored in a database (SQLite by default) and can be edited, deleted, and exported
-  as Markdown.
+- Minutes are stored in Postgres and can be edited, deleted, and exported as Markdown.
 
 The app is gated behind a single shared password (set via `APP_PASSWORD`) — there's no
 multi-user accounts model, so treat it as a small-team/personal tool.
 
-## Setup
+The database is Postgres (via a Prisma driver adapter — Prisma 7 requires one, there's no more
+implicit built-in query engine). Any Postgres works; the deployment guide below uses
+[Neon](https://neon.tech), which pairs naturally with Vercel and has a free tier.
+
+## Local setup
 
 1. Install dependencies:
 
@@ -31,13 +34,14 @@ multi-user accounts model, so treat it as a small-team/personal tool.
 
    | Variable | Required | Purpose |
    | --- | --- | --- |
-   | `DATABASE_URL` | yes | SQLite file path by default. Point at a Postgres URL for production (see below). |
+   | `DATABASE_URL` | yes | Postgres connection string. Local example: `postgresql://postgres:postgres@localhost:5432/mom_dev`. |
    | `APP_PASSWORD` | yes | Shared password to sign in to the app. |
    | `ANTHROPIC_API_KEY` | yes | Powers minutes generation. Get one at [console.anthropic.com](https://console.anthropic.com/settings/keys). |
    | `ANTHROPIC_MODEL` | no | Defaults to `claude-sonnet-5`. |
    | `FIREFLIES_API_KEY` | no | Only needed if you want to pull meetings from Fireflies. Get it from Fireflies → Settings → Developer Settings. Without it, the "Fireflies Meetings" page will show a clear error but manual paste still works. |
 
-3. Create the database:
+3. Point `DATABASE_URL` at any Postgres instance you have (local install, Docker, or a free Neon
+   branch — see deployment steps below) and apply the schema:
 
    ```bash
    npx prisma migrate deploy
@@ -51,13 +55,50 @@ multi-user accounts model, so treat it as a small-team/personal tool.
 
    Open [http://localhost:3000](http://localhost:3000).
 
-## Switching to Postgres
+## Deploying to Vercel + Neon
 
-Prisma is configured for SQLite out of the box. To use Postgres instead:
+This is the recommended path — Vercel for hosting (serverless, so its filesystem is ephemeral,
+which is why this app uses Postgres rather than a local SQLite file), Neon for a free managed
+Postgres database.
 
-1. In `prisma/schema.prisma`, change `provider = "sqlite"` to `provider = "postgresql"`.
-2. Set `DATABASE_URL` to your Postgres connection string.
-3. Run `npx prisma migrate dev` to create a fresh migration against Postgres.
+1. **Create the database.**
+   - Go to [neon.tech](https://neon.tech), sign up, and create a new project.
+   - On the project dashboard, copy the **pooled** connection string (Neon shows both a direct and
+     a `-pooler` variant — use the pooled one; it handles the many short-lived connections
+     serverless functions open much better than a direct connection would).
+
+2. **Apply the schema to that database**, from your machine, once:
+
+   ```bash
+   DATABASE_URL="<paste the Neon pooled connection string>" npx prisma migrate deploy
+   ```
+
+   Re-run this any time `prisma/schema.prisma` changes and you've committed a new migration.
+
+3. **Push this repo to GitHub** if it isn't already (it's on the `claude/mom-capture-webapp-flig7v`
+   branch in this repo).
+
+4. **Import the project on Vercel.**
+   - Go to [vercel.com/new](https://vercel.com/new) and import the GitHub repo.
+   - Vercel auto-detects Next.js; no build command changes are needed (`prisma generate` already
+     runs automatically via the `postinstall` script).
+
+5. **Set environment variables** in the Vercel project settings (Settings → Environment Variables),
+   for both Production and Preview:
+   - `DATABASE_URL` — the same Neon pooled connection string from step 1.
+   - `APP_PASSWORD` — pick a real password (don't reuse the local dev one).
+   - `ANTHROPIC_API_KEY` — your Anthropic API key.
+   - `FIREFLIES_API_KEY` — optional, if you want the Fireflies meetings picker to work.
+
+6. **Deploy.** Vercel will build and deploy automatically. Once it's live, visit the URL, sign in
+   with `APP_PASSWORD`, and confirm you can create a MOM.
+
+7. **Schema changes later on:** edit `prisma/schema.prisma`, run
+   `npx prisma migrate dev --name <description>` locally against a dev database to generate the
+   migration file, commit it, then run `DATABASE_URL="<neon url>" npx prisma migrate deploy`
+   against production before (or right after) the next Vercel deploy picks up the code change.
+   Vercel does not run migrations for you automatically — that's intentional, so a bad migration
+   can't silently roll out on every preview deploy.
 
 ## Project structure
 
@@ -66,6 +107,7 @@ Prisma is configured for SQLite out of the box. To use Postgres instead:
 - `src/lib/fireflies.ts` — Fireflies GraphQL client (list meetings, fetch transcript + summary).
 - `src/lib/auth.ts` + `src/proxy.ts` — single-password auth gate (Next.js 16 renamed
   `middleware.ts` to `proxy.ts`).
+- `src/lib/db.ts` — Prisma client, wired to Postgres via `@prisma/adapter-pg`.
 - `prisma/schema.prisma` — the `MeetingMinutes` model.
 
 ## Notes / next steps
