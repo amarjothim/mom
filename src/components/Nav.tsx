@@ -1,0 +1,57 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+const links = [
+  { href: "/", label: "Dashboard" },
+  { href: "/meetings", label: "Fireflies Meetings" },
+  { href: "/new", label: "New MOM" },
+];
+
+export function Nav() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  if (pathname === "/login") return null;
+
+  async function handleLogout() {
+    await fetch("/api/auth", { method: "DELETE" });
+    router.push("/login");
+    router.refresh();
+  }
+
+  return (
+    <header className="border-b border-black/10 bg-white dark:border-white/10 dark:bg-neutral-950">
+      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <Link href="/" className="text-sm font-semibold tracking-tight">
+          MOM Capture
+        </Link>
+        <nav className="flex items-center gap-1">
+          {links.map((link) => {
+            const active = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                  active
+                    ? "bg-black text-white dark:bg-white dark:text-black"
+                    : "text-neutral-600 hover:bg-black/5 dark:text-neutral-400 dark:hover:bg-white/10"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+          <button
+            onClick={handleLogout}
+            className="ml-2 rounded-md px-3 py-1.5 text-sm text-neutral-500 hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            Sign out
+          </button>
+        </nav>
+      </div>
+    </header>
+  );
+}
