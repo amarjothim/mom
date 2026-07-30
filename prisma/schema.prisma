@@ -27,3 +27,40 @@ model MeetingMinutes {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+// --- Tea Shop POS ---
+
+model Product {
+  id         String      @id @default(cuid())
+  name       String
+  category   String // "tea" | "snack"
+  price      Int // price in rupees (whole number)
+  active     Boolean     @default(true)
+  sortOrder  Int         @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  orderItems OrderItem[]
+}
+
+model Order {
+  id         String      @id @default(cuid())
+  billNumber Int         @unique @default(autoincrement())
+  total      Int
+  createdAt  DateTime    @default(now())
+  items      OrderItem[]
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String // snapshot of the product name at time of sale
+  unitPrice   Int // snapshot of the price at time of sale
+  quantity    Int
+  lineTotal   Int
+
+  @@index([productId])
+  @@index([orderId])
+}

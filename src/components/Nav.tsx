@@ -3,10 +3,20 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
-const links = [
+const momLinks = [
   { href: "/", label: "Dashboard" },
   { href: "/meetings", label: "Fireflies Meetings" },
   { href: "/new", label: "New MOM" },
+  { href: "/shop", label: "Tea Shop →" },
+];
+
+const shopLinks = [
+  { href: "/shop", label: "Dashboard" },
+  { href: "/shop/pos", label: "New Bill" },
+  { href: "/shop/bills", label: "Bills" },
+  { href: "/shop/reports", label: "Reports" },
+  { href: "/shop/products", label: "Menu Items" },
+  { href: "/", label: "← MOM Capture" },
 ];
 
 export function Nav() {
@@ -15,6 +25,11 @@ export function Nav() {
 
   if (pathname === "/login") return null;
 
+  const inShop = pathname.startsWith("/shop");
+  const links = inShop ? shopLinks : momLinks;
+  const brand = inShop ? "Tea Shop" : "MOM Capture";
+  const brandHref = inShop ? "/shop" : "/";
+
   async function handleLogout() {
     await fetch("/api/auth", { method: "DELETE" });
     router.push("/login");
@@ -22,10 +37,10 @@ export function Nav() {
   }
 
   return (
-    <header className="border-b border-black/10 bg-white dark:border-white/10 dark:bg-neutral-950">
+    <header className="border-b border-black/10 bg-white dark:border-white/10 dark:bg-neutral-950 no-print">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link href="/" className="text-sm font-semibold tracking-tight">
-          MOM Capture
+        <Link href={brandHref} className="text-sm font-semibold tracking-tight">
+          {brand}
         </Link>
         <nav className="flex items-center gap-1">
           {links.map((link) => {

@@ -1,6 +1,8 @@
 # MOM Capture
 
-Capture and generate Minutes of Meeting from Zoom, Teams, Google Meet, and Google Chat.
+Capture and generate Minutes of Meeting from Zoom, Teams, Google Meet, and Google Chat. This app
+also includes a **Tea Shop POS** section (`/shop`) — a separate billing tool for a small tea shop,
+sharing the same login and deployment. See [Tea Shop POS](#tea-shop-pos) below.
 
 ## How it works
 
@@ -108,7 +110,37 @@ Postgres database.
 - `src/lib/auth.ts` + `src/proxy.ts` — single-password auth gate (Next.js 16 renamed
   `middleware.ts` to `proxy.ts`).
 - `src/lib/db.ts` — Prisma client, wired to Postgres via `@prisma/adapter-pg`.
-- `prisma/schema.prisma` — the `MeetingMinutes` model.
+- `prisma/schema.prisma` — the `MeetingMinutes` model (MOM Capture) and the `Product` / `Order` /
+  `OrderItem` models (Tea Shop POS).
+
+## Tea Shop POS
+
+A small billing tool for a tea shop, at `/shop`, gated behind the same `APP_PASSWORD` login as the
+rest of the app.
+
+- **`/shop`** — dashboard with today's revenue, bill count, and items sold.
+- **`/shop/pos`** — tap menu items (Tea, Coffee, Ginger Tea, Cardamom Tea, Black Tea, Black
+  Coffee, Puffs, Bajji, Bonda, Veg Roll, Egg Roll, or any items added later) to build a cart, then
+  "Generate Bill".
+- **`/shop/bills`** and **`/shop/bills/[id]`** — bill history and a printable receipt (browser
+  print dialog).
+- **`/shop/reports`** — daily and monthly sales: total revenue, bill count, items sold, and a
+  per-item breakdown.
+- **`/shop/products`** — add new menu items, edit prices inline, deactivate items no longer sold
+  (past bills keep their original item name/price, so deactivating is safe).
+
+Data model: `Product` (menu item + price), `Order` (one bill, with an auto-incrementing
+`billNumber`), `OrderItem` (line items, snapshotting the product name/price at time of sale so
+later price changes don't rewrite history). Prices are stored as whole rupees.
+
+After the first `prisma migrate deploy`, seed the default menu once:
+
+```bash
+npx prisma db seed
+```
+
+It's safe to re-run — it skips items that already exist by name. New items can also be added
+directly from `/shop/products`.
 
 ## Notes / next steps
 
