@@ -29,7 +29,7 @@ export default async function ShopDashboardPage() {
         </div>
         <Link
           href="/shop/pos"
-          className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-black"
+          className="rounded-md bg-black px-5 py-3 text-base font-medium text-white dark:bg-white dark:text-black"
         >
           + New Bill
         </Link>

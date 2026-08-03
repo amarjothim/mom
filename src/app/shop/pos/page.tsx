@@ -89,15 +89,15 @@ export default function PosPage() {
             return (
               <div key={cat.value}>
                 <h2 className="mb-2 text-sm font-medium text-neutral-500">{cat.label}</h2>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {items.map((product) => (
                     <button
                       key={product.id}
                       onClick={() => addToCart(product)}
-                      className="rounded-lg border border-black/10 bg-white p-3 text-left transition-colors hover:border-black/30 dark:border-white/10 dark:bg-neutral-900 dark:hover:border-white/30"
+                      className="min-h-[72px] rounded-lg border border-black/10 bg-white p-4 text-left transition-colors active:scale-[0.98] hover:border-black/30 dark:border-white/10 dark:bg-neutral-900 dark:hover:border-white/30"
                     >
-                      <p className="text-sm font-medium">{product.name}</p>
-                      <p className="mt-1 text-xs text-neutral-500">{formatCurrency(product.price)}</p>
+                      <p className="text-base font-semibold">{product.name}</p>
+                      <p className="mt-1 text-sm text-neutral-500">{formatCurrency(product.price)}</p>
                     </button>
                   ))}
                 </div>
@@ -127,17 +127,17 @@ export default function PosPage() {
                     <p className="truncate text-sm font-medium">{line.product.name}</p>
                     <p className="text-xs text-neutral-500">{formatCurrency(line.product.price)} each</p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-2">
                     <button
                       onClick={() => setQuantity(line.product.id, line.quantity - 1)}
-                      className="h-6 w-6 rounded border border-black/10 text-sm leading-none hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+                      className="h-9 w-9 rounded border border-black/10 text-base leading-none hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
                     >
                       −
                     </button>
-                    <span className="w-5 text-center text-sm">{line.quantity}</span>
+                    <span className="w-6 text-center text-base">{line.quantity}</span>
                     <button
                       onClick={() => setQuantity(line.product.id, line.quantity + 1)}
-                      className="h-6 w-6 rounded border border-black/10 text-sm leading-none hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+                      className="h-9 w-9 rounded border border-black/10 text-base leading-none hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
                     >
                       +
                     </button>
@@ -148,7 +148,7 @@ export default function PosPage() {
           )}
 
           <div className="border-t border-black/10 pt-3 dark:border-white/10">
-            <div className="flex items-center justify-between text-sm font-semibold">
+            <div className="flex items-center justify-between text-lg font-semibold">
               <span>Total</span>
               <span>{formatCurrency(total)}</span>
             </div>
@@ -159,7 +159,7 @@ export default function PosPage() {
           <button
             onClick={handleGenerateBill}
             disabled={lines.length === 0 || submitting}
-            className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black"
+            className="rounded-md bg-black py-3 text-base font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black"
           >
             {submitting ? "Generating..." : "Generate Bill"}
           </button>

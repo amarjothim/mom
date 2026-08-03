@@ -108,7 +108,7 @@ export default function ProductsPage() {
       ) : (
         <ul className="divide-y divide-black/5 rounded-xl border border-black/10 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-neutral-900">
           {products.map((product) => (
-            <li key={product.id} className="flex items-center justify-between gap-4 px-5 py-3">
+            <li key={product.id} className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className={product.active ? "" : "opacity-40"}>
                 <p className="font-medium">{product.name}</p>
                 <p className="text-xs text-neutral-500">{categoryLabel(product.category)}</p>
@@ -122,11 +122,11 @@ export default function ProductsPage() {
                     const val = Number(e.target.value);
                     if (val !== product.price) updatePrice(product, val);
                   }}
-                  className="input w-20 text-right"
+                  className="input w-24 text-right sm:w-20"
                 />
                 <button
                   onClick={() => toggleActive(product)}
-                  className="rounded-md border border-black/10 px-3 py-1.5 text-xs font-medium hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10"
+                  className="flex-1 rounded-md border border-black/10 px-3 py-2 text-sm font-medium hover:bg-black/5 sm:flex-none sm:py-1.5 sm:text-xs dark:border-white/15 dark:hover:bg-white/10"
                 >
                   {product.active ? "Deactivate" : "Activate"}
                 </button>

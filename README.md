@@ -142,6 +142,20 @@ npx prisma db seed
 It's safe to re-run — it skips items that already exist by name. New items can also be added
 directly from `/shop/products`.
 
+### Using it on a phone (PWA)
+
+`/shop` is built as an installable PWA, separate from the rest of the app:
+
+- On Android/Chrome, a banner offers a one-tap **Install** button (via `beforeinstallprompt`).
+- On iOS Safari (no install API), the banner explains: tap Share → "Add to Home Screen".
+- Once installed it opens full-screen from the home screen icon, no browser chrome.
+- The UI itself is tuned for a phone and a non-technical owner: large tap targets on the POS
+  screen, a bottom tab bar (New Bill / Bills / Reports / Menu) instead of a cramped top nav on
+  small screens, and the same one-tap "Generate Bill" flow works the same on mobile and desktop.
+- A small service worker (`public/sw.js`) caches static assets and shows an offline page if the
+  connection drops entirely. It does **not** queue bills offline — creating a bill still needs a
+  live connection to the database, since that's where the daily/monthly totals come from.
+
 ## Notes / next steps
 
 - Auth is intentionally minimal (one shared password via a signed cookie). If this needs to

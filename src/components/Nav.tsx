@@ -16,7 +16,6 @@ const shopLinks = [
   { href: "/shop/bills", label: "Bills" },
   { href: "/shop/reports", label: "Reports" },
   { href: "/shop/products", label: "Menu Items" },
-  { href: "/", label: "← MOM Capture" },
 ];
 
 export function Nav() {
@@ -43,22 +42,33 @@ export function Nav() {
           {brand}
         </Link>
         <nav className="flex items-center gap-1">
-          {links.map((link) => {
-            const active = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-                  active
-                    ? "bg-black text-white dark:bg-white dark:text-black"
-                    : "text-neutral-600 hover:bg-black/5 dark:text-neutral-400 dark:hover:bg-white/10"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+          {/* On the shop section this collapses in favor of the bottom tab bar on small screens. */}
+          <div className={inShop ? "hidden items-center gap-1 sm:flex" : "flex items-center gap-1"}>
+            {links.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                    active
+                      ? "bg-black text-white dark:bg-white dark:text-black"
+                      : "text-neutral-600 hover:bg-black/5 dark:text-neutral-400 dark:hover:bg-white/10"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </div>
+          {inShop && (
+            <Link
+              href="/"
+              className="hidden rounded-md px-3 py-1.5 text-sm text-neutral-500 hover:bg-black/5 sm:inline-block dark:text-neutral-400 dark:hover:bg-white/10"
+            >
+              ← MOM Capture
+            </Link>
+          )}
           <button
             onClick={handleLogout}
             className="ml-2 rounded-md px-3 py-1.5 text-sm text-neutral-500 hover:bg-black/5 dark:hover:bg-white/10"
