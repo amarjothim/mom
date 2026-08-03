@@ -156,6 +156,23 @@ directly from `/shop/products`.
   connection drops entirely. It does **not** queue bills offline — creating a bill still needs a
   live connection to the database, since that's where the daily/monthly totals come from.
 
+### Standalone single-file version
+
+[`standalone/index.html`](./standalone/index.html) is a separate, self-contained copy of the Tea
+Shop app — one HTML file, no build step, no server, no database. Open it directly in any browser
+(double-click it, or host it anywhere as a static file) and it works immediately.
+
+Trade-offs versus `/shop` above:
+
+- Data (menu, bills, sales history) is stored in that browser's `localStorage`, **per
+  device/browser** — nothing syncs between a phone and a desktop, and clearing browser data
+  erases it. There's no login, since anyone with the file has the same access a browser profile
+  would.
+- Everything else — billing, printable receipts, daily/monthly reports, editable menu/prices — is
+  the same feature set and the same mobile-first UI (bottom tab bar, large tap targets).
+- Best fit for a single till/tablet that always stays at the counter. If bills need to be visible
+  across multiple devices or you want a shared login, use the Next.js `/shop` app instead.
+
 ## Notes / next steps
 
 - Auth is intentionally minimal (one shared password via a signed cookie). If this needs to

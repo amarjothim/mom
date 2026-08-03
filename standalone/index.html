@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tea Shop</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --fg: #171717;
+    --muted: #737373;
+    --border: rgba(0,0,0,0.1);
+    --accent: #000000;
+    --accent-fg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0a0a0a;
+      --card: #171717;
+      --fg: #ededed;
+      --muted: #a3a3a3;
+      --border: rgba(255,255,255,0.12);
+      --accent: #ffffff;
+      --accent-fg: #000000;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    padding-bottom: 72px;
+  }
+  header.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+  }
+  header.app-header h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  h2.view-title { font-size: 1.4rem; margin: 4px 0 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.8rem; }
+  button, .btn {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--fg);
+    padding: 10px 14px;
+  }
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  button:disabled { opacity: 0.4; cursor: default; }
+  input, select {
+    font: inherit;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--fg);
+    width: 100%;
+  }
+  .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (min-width: 480px) { .product-grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .product-btn {
+    text-align: left;
+    min-height: 68px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .product-btn .name { font-weight: 600; font-size: 1rem; }
+  .product-btn .price { font-size: 0.85rem; color: var(--muted); }
+  .qty-controls { display: flex; align-items: center; gap: 8px; }
+  .qty-controls button { width: 36px; height: 36px; padding: 0; font-size: 1.1rem; }
+  .cat-label { font-size: 0.8rem; color: var(--muted); margin: 18px 0 8px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .cat-label:first-child { margin-top: 0; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { border-bottom: 1px solid var(--border); padding: 12px 0; }
+  ul.list li:last-child { border-bottom: none; }
+  a.list-link { display: block; text-decoration: none; color: inherit; }
+  table.receipt { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  table.receipt th { text-align: left; font-weight: 500; color: var(--muted); font-size: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  table.receipt td { padding: 6px 0; border-bottom: 1px solid var(--border); }
+  table.receipt th:not(:first-child), table.receipt td:not(:first-child) { text-align: right; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat-grid .card { padding: 12px; }
+  .stat-grid .value { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+  nav.bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    z-index: 10;
+  }
+  nav.bottom-nav button {
+    flex: 1;
+    border: none;
+    background: none;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 4px;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  nav.bottom-nav button.active { color: var(--fg); font-weight: 600; }
+  nav.bottom-nav svg { width: 22px; height: 22px; }
+  .toggle-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+  .toggle-group button { border: none; background: none; padding: 7px 14px; border-radius: 6px; }
+  .toggle-group button.active { background: var(--accent); color: var(--accent-fg); }
+  .empty { text-align: center; padding: 40px 16px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; }
+  .error { color: #dc2626; font-size: 0.85rem; }
+  @media print {
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area { position: absolute; top: 0; left: 0; width: 100%; padding: 0; }
+    header.app-header, nav.bottom-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header no-print">
+  <h1>🍵 Tea Shop</h1>
+</header>
+
+<main id="app"></main>
+
+<nav class="bottom-nav no-print" id="bottomNav"></nav>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "tea_shop_pos_v1";
+
+  var DEFAULT_PRODUCTS = [
+    { name: "Tea", category: "tea", price: 15 },
+    { name: "Coffee", category: "tea", price: 15 },
+    { name: "Ginger Tea", category: "tea", price: 20 },
+    { name: "Cardamom Tea", category: "tea", price: 20 },
+    { name: "Black Tea", category: "tea", price: 15 },
+    { name: "Black Coffee", category: "tea", price: 15 },
+    { name: "Puffs", category: "snack", price: 25 },
+    { name: "Bajji", category: "snack", price: 20 },
+    { name: "Bonda", category: "snack", price: 15 },
+    { name: "Veg Roll", category: "snack", price: 30 },
+    { name: "Egg Roll", category: "snack", price: 35 }
+  ];
+
+  function uid() {
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+
+  function loadState() {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try { return JSON.parse(raw); } catch (e) { /* fall through to defaults */ }
+    }
+    return {
+      products: DEFAULT_PRODUCTS.map(function (p) {
+        return { id: uid(), name: p.name, category: p.category, price: p.price, active: true };
+      }),
+      orders: [],
+      nextBillNumber: 1
+    };
+  }
+
+  var state = loadState();
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  var view = "pos";
+  var billDetailId = null;
+  var cart = {}; // productId -> quantity
+  var reportPeriod = "daily";
+  var reportDate = new Date().toISOString().slice(0, 10);
+  var reportMonth = reportDate.slice(0, 7);
+
+  function formatCurrency(n) {
+    return "₹" + Number(n).toLocaleString("en-IN");
+  }
+  function categoryLabel(c) { return c === "snack" ? "Snacks" : "Tea & Coffee"; }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var app = document.getElementById("app");
+  var bottomNav = document.getElementById("bottomNav");
+
+  var NAV_ITEMS = [
+    { key: "pos", label: "New Bill", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8" stroke-linecap="round"/></svg>' },
+    { key: "bills", label: "Bills", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke-linecap="round"/></svg>' },
+    { key: "reports", label: "Reports", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7" stroke-linecap="round"/></svg>' },
+    { key: "products", label: "Menu", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16M4 8a2 2 0 0 1 2-2h1l1-3h8l1 3h1a2 2 0 0 1 2 2M4 8l1 11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2l1-11" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+  ];
+
+  function renderNav() {
+    bottomNav.innerHTML = NAV_ITEMS.map(function (item) {
+      var active = view === item.key;
+      return '<button data-nav="' + item.key + '" class="' + (active ? "active" : "") + '">' +
+        item.icon + "<span>" + item.label + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(bottomNav.querySelectorAll("button"), function (btn) {
+      btn.addEventListener("click", function () {
+        cart = {};
+        billDetailId = null;
+        view = btn.getAttribute("data-nav");
+        render();
+      });
+    });
+  }
+
+  function activeProducts() { return state.products.filter(function (p) { return p.active; }); }
+
+  // ---------- POS ----------
+  function renderPos() {
+    var cats = ["tea", "snack"];
+    var productsByCat = {};
+    activeProducts().forEach(function (p) {
+      (productsByCat[p.category] = productsByCat[p.category] || []).push(p);
+    });
+
+    var lines = Object.keys(cart).map(function (id) {
+      var product = state.products.find(function (p) { return p.id === id; });
+      return product ? { product: product, quantity: cart[id] } : null;
+    }).filter(Boolean);
+    var total = lines.reduce(function (s, l) { return s + l.product.price * l.quantity; }, 0);
+
+    var productsHtml = cats.map(function (cat) {
+      var items = productsByCat[cat];
+      if (!items || !items.length) return "";
+      return '<div class="cat-label">' + categoryLabel(cat) + '</div><div class="product-grid">' +
+        items.map(function (p) {
+          return '<button class="product-btn" data-add="' + p.id + '">' +
+            '<span class="name">' + escapeHtml(p.name) + '</span>' +
+            '<span class="price">' + formatCurrency(p.price) + '</span></button>';
+        }).join("") + "</div>";
+    }).join("");
+
+    var cartHtml = lines.length === 0
+      ? '<p class="muted small">Tap items above to add them to the bill.</p>'
+      : '<ul class="list">' + lines.map(function (l) {
+          return '<li class="row"><div><div style="font-weight:600">' + escapeHtml(l.product.name) + '</div>' +
+            '<div class="muted small">' + formatCurrency(l.product.price) + ' each</div></div>' +
+            '<div class="qty-controls">' +
+            '<button data-dec="' + l.product.id + '">−</button>' +
+            '<span style="width:22px;text-align:center">' + l.quantity + '</span>' +
+            '<button data-inc="' + l.product.id + '">+</button>' +
+            '</div></li>';
+        }).join("") + "</ul>";
+
+    app.innerHTML =
+      '<h2 class="view-title">New Bill</h2>' +
+      (activeProducts().length === 0
+        ? '<div class="empty">No menu items yet. Add some from the Menu tab.</div>'
+        : productsHtml) +
+      '<div class="card stack" style="margin-top:20px">' +
+        '<div style="font-weight:600">Current bill</div>' +
+        cartHtml +
+        '<div class="row" style="border-top:1px solid var(--border);padding-top:10px;font-size:1.1rem;font-weight:700"><span>Total</span><span>' + formatCurrency(total) + '</span></div>' +
+        '<button class="primary" id="generateBillBtn" style="padding:14px;font-size:1rem" ' + (lines.length === 0 ? "disabled" : "") + '>Generate Bill</button>' +
+      '</div>';
+
+    Array.prototype.forEach.call(app.querySelectorAll("[data-add]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-add");
+        cart[id] = (cart[id] || 0) + 1;
+        renderPos();
+      });
+    });
+    Array.prototype.forEach.call(app.querySelectorAll("[data-inc]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-inc");
+        cart[id] = (cart[id] || 0) + 1;
+        renderPos();
+      });
+    });
+    Array.prototype.forEach.call(app.querySelectorAll("[data-dec]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-dec");
+        cart[id] = (cart[id] || 0) - 1;
+        if (cart[id] <= 0) delete cart[id];
+        renderPos();
+      });
+    });
+    var genBtn = document.getElementById("generateBillBtn");
+    if (genBtn) {
+      genBtn.addEventListener("click", function () {
+        if (lines.length === 0) return;
+        var order = {
+          id: uid(),
+          billNumber: state.nextBillNumber,
+          createdAt: new Date().toISOString(),
+          items: lines.map(function (l) {
+            return {
+              productId: l.product.id,
+              productName: l.product.name,
+              unitPrice: l.product.price,
+              quantity: l.quantity,
+              lineTotal: l.product.price * l.quantity
+            };
+          }),
+          total: total
+        };
+        state.orders.unshift(order);
+        state.nextBillNumber += 1;
+        save();
+        cart = {};
+        billDetailId = order.id;
+        view = "billDetail";
+        render();
+      });
+    }
+  }
+
+  // ---------- Bills list ----------
+  function renderBills() {
+    var orders = state.orders;
+    var html = '<h2 class="view-title">Bills</h2>';
+    if (orders.length === 0) {
+      html += '<div class="empty">No bills yet. Generate your first bill from New Bill.</div>';
+    } else {
+      html += '<ul class="list card" style="padding:4px 16px">' + orders.map(function (o) {
+        var itemCount = o.items.reduce(function (s, i) { return s + i.quantity; }, 0);
+        return '<li><a class="list-link row" data-bill="' + o.id + '" href="#">' +
+          '<div><div style="font-weight:600">Bill #' + o.billNumber + '</div>' +
+          '<div class="muted small">' + itemCount + ' items</div></div>' +
+          '<div style="text-align:right"><div style="font-weight:600">' + formatCurrency(o.total) + '</div>' +
+          '<div class="muted small">' + new Date(o.createdAt).toLocaleString() + '</div></div>' +
+          '</a></li>';
+      }).join("") + "</ul>";
+    }
+    app.innerHTML = html;
+    Array.prototype.forEach.call(app.querySelectorAll("[data-bill]"), function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        billDetailId = a.getAttribute("data-bill");
+        view = "billDetail";
+        render();
+      });
+    });
+  }
+
+  // ---------- Bill detail / receipt ----------
+  function renderBillDetail() {
+    var order = state.orders.find(function (o) { return o.id === billDetailId; });
+    if (!order) {
+      app.innerHTML = '<p class="error">Bill not found.</p>';
+      return;
+    }
+    app.innerHTML =
+      '<div class="row no-print" style="margin-bottom:16px">' +
+        '<button data-back="bills">← Bills</button>' +
+        '<button class="primary" id="printBtn">Print</button>' +
+      '</div>' +
+      '<div class="card" id="print-area" style="max-width:360px;margin:0 auto">' +
+        '<div style="text-align:center;margin-bottom:12px">' +
+          '<div style="font-weight:700;font-size:1.1rem">Tea Shop</div>' +
+          '<div class="muted small">Bill #' + order.billNumber + ' &middot; ' + new Date(order.createdAt).toLocaleString() + '</div>' +
+        '</div>' +
+        '<table class="receipt"><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>' +
+        order.items.map(function (i) {
+          return '<tr><td>' + escapeHtml(i.productName) + '</td><td>' + i.quantity + '</td><td>' + formatCurrency(i.unitPrice) + '</td><td>' + formatCurrency(i.lineTotal) + '</td></tr>';
+        }).join("") +
+        '</tbody></table>' +
+        '<div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-weight:700;font-size:1.05rem"><span>Total</span><span>' + formatCurrency(order.total) + '</span></div>' +
+        '<div class="muted small" style="text-align:center;margin-top:16px">Thank you, visit again!</div>' +
+      '</div>';
+    app.querySelector("[data-back]").addEventListener("click", function () { view = "bills"; render(); });
+    document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+  }
+
+  // ---------- Reports ----------
+  function computeReport() {
+    var start, end;
+    if (reportPeriod === "daily") {
+      start = new Date(reportDate + "T00:00:00");
+      end = new Date(start); end.setDate(end.getDate() + 1);
+    } else {
+      start = new Date(reportMonth + "-01T00:00:00");
+      end = new Date(start); end.setMonth(end.getMonth() + 1);
+    }
+    var orders = state.orders.filter(function (o) {
+      var t = new Date(o.createdAt);
+      return t >= start && t < end;
+    });
+    var totalRevenue = orders.reduce(function (s, o) { return s + o.total; }, 0);
+    var totalItemsSold = orders.reduce(function (s, o) { return s + o.items.reduce(function (ss, i) { return ss + i.quantity; }, 0); }, 0);
+    var byProduct = {};
+    orders.forEach(function (o) {
+      o.items.forEach(function (i) {
+        var key = i.productId || i.productName;
+        if (!byProduct[key]) byProduct[key] = { name: i.productName, quantity: 0, revenue: 0 };
+        byProduct[key].quantity += i.quantity;
+        byProduct[key].revenue += i.lineTotal;
+      });
+    });
+    var breakdown = Object.keys(byProduct).map(function (k) { return byProduct[k]; })
+      .sort(function (a, b) { return b.quantity - a.quantity; });
+    return { totalRevenue: totalRevenue, totalBills: orders.length, totalItemsSold: totalItemsSold, breakdown: breakdown };
+  }
+
+  function renderReports() {
+    var report = computeReport();
+    app.innerHTML =
+      '<h2 class="view-title">Sales Reports</h2>' +
+      '<div class="row" style="justify-content:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap">' +
+        '<div class="toggle-group">' +
+          '<button data-period="daily" class="' + (reportPeriod === "daily" ? "active" : "") + '">Daily</button>' +
+          '<button data-period="monthly" class="' + (reportPeriod === "monthly" ? "active" : "") + '">Monthly</button>' +
+        '</div>' +
+        (reportPeriod === "daily"
+          ? '<input type="date" id="reportDateInput" value="' + reportDate + '" style="width:auto">'
+          : '<input type="month" id="reportMonthInput" value="' + reportMonth + '" style="width:auto">') +
+      '</div>' +
+      '<div class="stat-grid">' +
+        '<div class="card"><div class="muted small">Revenue</div><div class="value">' + formatCurrency(report.totalRevenue) + '</div></div>' +
+        '<div class="card"><div class="muted small">Bills</div><div class="value">' + report.totalBills + '</div></div>' +
+        '<div class="card"><div class="muted small">Items sold</div><div class="value">' + report.totalItemsSold + '</div></div>' +
+      '</div>' +
+      '<div class="cat-label" style="margin-top:0">Item-wise breakdown</div>' +
+      (report.breakdown.length === 0
+        ? '<div class="empty">No sales in this period.</div>'
+        : '<div class="card" style="padding:0"><table class="receipt" style="width:100%"><thead><tr><th style="padding:12px 16px">Item</th><th style="padding:12px 16px">Qty</th><th style="padding:12px 16px">Revenue</th></tr></thead><tbody>' +
+          report.breakdown.map(function (r) {
+            return '<tr><td style="padding:8px 16px">' + escapeHtml(r.name) + '</td><td style="padding:8px 16px">' + r.quantity + '</td><td style="padding:8px 16px">' + formatCurrency(r.revenue) + '</td></tr>';
+          }).join("") + '</tbody></table></div>');
+
+    Array.prototype.forEach.call(app.querySelectorAll("[data-period]"), function (btn) {
+      btn.addEventListener("click", function () {
+        reportPeriod = btn.getAttribute("data-period");
+        renderReports();
+      });
+    });
+    var dateInput = document.getElementById("reportDateInput");
+    if (dateInput) dateInput.addEventListener("change", function () { reportDate = dateInput.value; renderReports(); });
+    var monthInput = document.getElementById("reportMonthInput");
+    if (monthInput) monthInput.addEventListener("change", function () { reportMonth = monthInput.value; renderReports(); });
+  }
+
+  // ---------- Products / Menu management ----------
+  function renderProducts() {
+    app.innerHTML =
+      '<h2 class="view-title">Menu Items</h2>' +
+      '<div class="card stack" style="margin-bottom:20px">' +
+        '<div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:10px">' +
+          '<div style="flex:1;min-width:140px"><label class="small">Name</label><input id="newName" placeholder="e.g. Masala Tea"></div>' +
+          '<div style="width:140px"><label class="small">Category</label><select id="newCategory"><option value="tea">Tea &amp; Coffee</option><option value="snack">Snacks</option></select></div>' +
+          '<div style="width:100px"><label class="small">Price (₹)</label><input id="newPrice" type="number" min="0"></div>' +
+        '</div>' +
+        '<button class="primary" id="addProductBtn">+ Add item</button>' +
+        '<p class="error" id="addError" style="display:none"></p>' +
+      '</div>' +
+      '<ul class="list card" style="padding:4px 16px">' + state.products.map(function (p) {
+        return '<li class="row" style="opacity:' + (p.active ? "1" : "0.4") + '">' +
+          '<div><div style="font-weight:600">' + escapeHtml(p.name) + '</div><div class="muted small">' + categoryLabel(p.category) + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:8px">' +
+          '<input type="number" min="0" value="' + p.price + '" data-price="' + p.id + '" style="width:80px;text-align:right">' +
+          '<button data-toggle="' + p.id + '">' + (p.active ? "Deactivate" : "Activate") + '</button>' +
+          '</div></li>';
+      }).join("") + "</ul>";
+
+    document.getElementById("addProductBtn").addEventListener("click", function () {
+      var name = document.getElementById("newName").value.trim();
+      var category = document.getElementById("newCategory").value;
+      var price = Number(document.getElementById("newPrice").value);
+      var errorEl = document.getElementById("addError");
+      if (!name || !Number.isFinite(price) || price < 0) {
+        errorEl.textContent = "Enter a name and a valid price.";
+        errorEl.style.display = "block";
+        return;
+      }
+      state.products.push({ id: uid(), name: name, category: category, price: Math.round(price), active: true });
+      save();
+      renderProducts();
+    });
+    Array.prototype.forEach.call(app.querySelectorAll("[data-toggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var p = state.products.find(function (p) { return p.id === btn.getAttribute("data-toggle"); });
+        p.active = !p.active;
+        save();
+        renderProducts();
+      });
+    });
+    Array.prototype.forEach.call(app.querySelectorAll("[data-price]"), function (input) {
+      input.addEventListener("change", function () {
+        var p = state.products.find(function (p) { return p.id === input.getAttribute("data-price"); });
+        var val = Number(input.value);
+        if (Number.isFinite(val) && val >= 0) { p.price = Math.round(val); save(); }
+      });
+    });
+  }
+
+  function render() {
+    renderNav();
+    if (view === "pos") renderPos();
+    else if (view === "bills") renderBills();
+    else if (view === "billDetail") renderBillDetail();
+    else if (view === "reports") renderReports();
+    else if (view === "products") renderProducts();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
